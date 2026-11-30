@@ -1,2 +1,10 @@
+<<<<<<< HEAD
 .venv/
 venv/ 
+=======
+todo.txt
+.venv/*
+.olv_venv/*
+__pycache__/
+.ipynb_checkpoints/
+>>>>>>> e032aac3bad600b60ea23da3d57c1928622dfb59

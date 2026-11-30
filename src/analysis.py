@@ -53,7 +53,7 @@ else:
 #Exact count
 
 count =np.sum(anomaly)
-percentage=(count / len(data)) * 100
+percentage=(count/ len(data)) * 100
 
 print("Number of Anomalies:",count)
 print("Percentage of Anomalies:",percentage)
@@ -117,17 +117,15 @@ import numpy as np
 # 5.1
 
 data=pd.DataFrame({'Temperature': [25, 26, 25, 27, 26, 50, 27, 26, 28, 25]})
-
 data.index=pd.date_range('2026-01-01', periods=10, freq='D')
-
 print("Original Data:")
 print(data)
 
 # 5.2
 
-data['Median'] = data['Temperature'].rolling(window=3).median()
+data['Median']=data['Temperature'].rolling(window=3).median()
 Q1=data['Temperature'].rolling(window=3).quantile(0.25)
-Q3=data['Temperature'].rolling(window=3).quantile(0.75)
+Q3=data['Tempearture'].rolling(window=3).quantile(0.75)
 IQR = Q3 - Q1
 
 # 5.3
@@ -154,36 +152,19 @@ print(data[data['Anomaly']])
 
 
 #sample data
-data = pd.DataFrame({
-    'Temperature': [20, 25, 30, 35, 40, 22, 28, 33, 38, 24, 31, 42],
+data = pd.DataFrame({'Temperature': [20, 25, 30, 35, 40, 22, 28, 33, 38, 24, 31, 42],
     'Humidity':    [40, 50, 60, 70, 80, 45, 55, 65, 75, 48, 68, 85],
     'Risk_Score':  [1, 2, 3, 4, 5, 1, 2, 3, 4, 2, 3, 5]
 })
 
 # 5.5 
 
-data['Temperature_Category'] = pd.cut(
-    data['Temperature'],
-    bins=[0, 25, 35, 50],
-    labels=['Low', 'Medium', 'High']
-)
-
-data['Humidity_Category'] = pd.cut(
-    data['Humidity'],
-    bins=[0, 50, 70, 100],
-    labels=['Low', 'Medium', 'High']
-)
+data['Temperature category']=pd.cut(data['Temperature'],bins=[0, 25, 35, 50],labels=['Low','Medium','High'])
+data['Humidity Category'] = pd.cut(data['Humidity'],bins=[0, 50, 70, 100],labels=['Low','Medium','High'])
 
 # 5.6
 
-pivot = pd.pivot_table(
-    data,
-    index='Temperature_Category',
-    columns='Humidity_Category',
-    values='Risk_Score',
-    aggfunc=['mean', 'count'],
-    margins=True
-)
+pivot = pd.pivot_table(data,index='Temperature category',columns='Humidity Category',values='Risk Score',aggfunc=['mean', 'count'],margins=True)
 
 # 5.7 
 
@@ -192,7 +173,7 @@ pivot.columns = [
     for col in pivot.columns
 ]
 
-print("Pivot Table:")
+print("Pivot table:")
 print(pivot)
 
 # 5.8
