@@ -7,8 +7,14 @@
 #4.4
 
 import numpy as np
+import pandas as pd
+from pathlib import Path
 
-data=np.array([10,12,11,13,14,15,50,11,60])
+path = Path(__file__).resolve().parent.parent / "data" / "processed" / "clean_malayalam_movies.csv"
+df = pd.read_csv(path, encoding="utf-8").dropna(subset=["Review"])
+df["word_count"] = df["Review"].str.split().str.len()
+
+data=df["word_count"].to_numpy(dtype=float)
 
 m=np.mean(data)
 std= np.std(data)
@@ -26,7 +32,7 @@ print("deviations:", deviations)
 # contrsuting boolen masks
 
 mask1=np.abs(z_scores)>2
-mask2=data>30
+mask2=data>80
 
 anomaly=mask1|mask2
 
@@ -38,7 +44,7 @@ print("Anomalous Values:",data[anomaly])
 #constructin masked subset
 
 anomalies=set(data[anomaly])
-threshold_anomalies=set(data[data > 30])
+threshold_anomalies=set(data[data > 80])
 
 print("Detected anomalies:",anomalies)
 print("Threshold anomalies:",threshold_anomalies)
@@ -68,13 +74,9 @@ print("Percentage of Anomalies:",percentage)
 # 4.13 Git Milestone 4 Action: Extract mathematical methods to the appropriate .py file, commit, and merge PR.
 
 #4.8
-X=np.array([[1, 1],
-             [1, 2],
-             [1, 3],
-             [1, 4],
-             [1, 5]])
+X=np.column_stack([np.ones(len(data)), data])
 
-y=np.array([3, 5, 7, 9, 11])
+y=df["Sentiment"].to_numpy(dtype=float)
 
 
 #4.9
@@ -110,22 +112,17 @@ print("Slope:",beta[1])
 # 5.4 Identify and flag transient spikes exceeding the baseline bounds.
 
 
-
-import pandas as pd
-import numpy as np
-
 # 5.1
 
-data=pd.DataFrame({'Temperature': [25, 26, 25, 27, 26, 50, 27, 26, 28, 25]})
-data.index=pd.date_range('2026-01-01', periods=10, freq='D')
+data=df.set_index("Id").sort_index()[["word_count"]]
 print("Original Data:")
-print(data)
+print(data.head(10))
 
 # 5.2
 
-data['Median']=data['Temperature'].rolling(window=3).median()
-Q1=data['Temperature'].rolling(window=3).quantile(0.25)
-Q3=data['Tempearture'].rolling(window=3).quantile(0.75)
+data['Median']=data['word_count'].rolling(window=10).median()
+Q1=data['word_count'].rolling(window=10).quantile(0.25)
+Q3=data['word_count'].rolling(window=10).quantile(0.75)
 IQR = Q3 - Q1
 
 # 5.3
@@ -134,14 +131,15 @@ data['Lower'] = data['Median'] - 1.5 * IQR
 
 # 5.4
 data['Anomaly'] = (
-    (data['Temperature'] > data['Upper']) |
-    (data['Temperature'] < data['Lower'])
+    (data['word_count'] > data['Upper']) |
+    (data['word_count'] < data['Lower'])
 )
 print("Rolling Window Results:")
-print(data)
+print(data.head(20))
 
+print("Total Spikes:",data['Anomaly'].sum())
 print("Detected Spikes:")
-print(data[data['Anomaly']])
+print(data[data['Anomaly']].head(20))
 
 
 # Q8 (Discretization & Pivot Table Synthesis):
@@ -151,20 +149,14 @@ print(data[data['Anomaly']])
 # 5.8 Display the pivot table and summarize the risk/distribution patterns.
 
 
-#sample data
-data = pd.DataFrame({'Temperature': [20, 25, 30, 35, 40, 22, 28, 33, 38, 24, 31, 42],
-    'Humidity':    [40, 50, 60, 70, 80, 45, 55, 65, 75, 48, 68, 85],
-    'Risk_Score':  [1, 2, 3, 4, 5, 1, 2, 3, 4, 2, 3, 5]
-})
-
 # 5.5 
 
-data['Temperature category']=pd.cut(data['Temperature'],bins=[0, 25, 35, 50],labels=['Low','Medium','High'])
-data['Humidity Category'] = pd.cut(data['Humidity'],bins=[0, 50, 70, 100],labels=['Low','Medium','High'])
+df['Length Category']=pd.cut(df['word_count'],bins=[0, 20, 50, np.inf],labels=['Short','Medium','Long'])
+df['Sentiment Label'] = df['Sentiment'].map({0:'Negative',1:'Positive'})
 
 # 5.6
 
-pivot = pd.pivot_table(data,index='Temperature category',columns='Humidity Category',values='Risk Score',aggfunc=['mean', 'count'],margins=True)
+pivot = pd.pivot_table(df,index='Length Category',columns='Sentiment Label',values='word_count',aggfunc=['mean', 'count'],margins=True,observed=False)
 
 # 5.7 
 
@@ -178,4 +170,4 @@ print(pivot)
 
 # 5.8
 print("Categorized Data:")
-print(data)
+print(df[['Id','word_count','Length Category','Sentiment Label']].head(20))s
