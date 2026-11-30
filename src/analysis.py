@@ -99,3 +99,102 @@ print("R2:",R2)
 
 print("Intercept:",beta[0])
 print("Slope:",beta[1])
+
+
+
+
+# Q7 (Rolling Window Envelopes & Baseline Tracking):
+# 5.1 Load your clean dataset into a Pandas DataFrame and set up proper datetime/sequential indexing.
+# 5.2 Compute rolling statistics (e.g., rolling median, rolling IQR envelope) across specified window intervals.
+# 5.3 Define upper and lower anomaly thresholds based on the rolling envelope.
+# 5.4 Identify and flag transient spikes exceeding the baseline bounds.
+
+
+
+import pandas as pd
+import numpy as np
+
+# 5.1
+
+data=pd.DataFrame({'Temperature': [25, 26, 25, 27, 26, 50, 27, 26, 28, 25]})
+
+data.index=pd.date_range('2026-01-01', periods=10, freq='D')
+
+print("Original Data:")
+print(data)
+
+# 5.2
+
+data['Median'] = data['Temperature'].rolling(window=3).median()
+Q1=data['Temperature'].rolling(window=3).quantile(0.25)
+Q3=data['Temperature'].rolling(window=3).quantile(0.75)
+IQR = Q3 - Q1
+
+# 5.3
+data['Upper'] = data['Median'] + 1.5 * IQR
+data['Lower'] = data['Median'] - 1.5 * IQR
+
+# 5.4
+data['Anomaly'] = (
+    (data['Temperature'] > data['Upper']) |
+    (data['Temperature'] < data['Lower'])
+)
+print("Rolling Window Results:")
+print(data)
+
+print("Detected Spikes:")
+print(data[data['Anomaly']])
+
+
+# Q8 (Discretization & Pivot Table Synthesis):
+# 5.5 Discretize continuous predictor variables into domain-specific categorical bins using pd.cut() or pd.qcut().
+# 5.6 Build a 2D pivot table using pd.pivot_table() with marginal grand totals (margins=True).
+# 5.7 Flatten any resulting MultiIndex columns into clean, descriptive snake_case strings.
+# 5.8 Display the pivot table and summarize the risk/distribution patterns.
+
+
+#sample data
+data = pd.DataFrame({
+    'Temperature': [20, 25, 30, 35, 40, 22, 28, 33, 38, 24, 31, 42],
+    'Humidity':    [40, 50, 60, 70, 80, 45, 55, 65, 75, 48, 68, 85],
+    'Risk_Score':  [1, 2, 3, 4, 5, 1, 2, 3, 4, 2, 3, 5]
+})
+
+# 5.5 
+
+data['Temperature_Category'] = pd.cut(
+    data['Temperature'],
+    bins=[0, 25, 35, 50],
+    labels=['Low', 'Medium', 'High']
+)
+
+data['Humidity_Category'] = pd.cut(
+    data['Humidity'],
+    bins=[0, 50, 70, 100],
+    labels=['Low', 'Medium', 'High']
+)
+
+# 5.6
+
+pivot = pd.pivot_table(
+    data,
+    index='Temperature_Category',
+    columns='Humidity_Category',
+    values='Risk_Score',
+    aggfunc=['mean', 'count'],
+    margins=True
+)
+
+# 5.7 
+
+pivot.columns = [
+    '_'.join(str(item) for item in col if str(item) != '').lower()
+    for col in pivot.columns
+]
+
+print("Pivot Table:")
+print(pivot)
+
+# 5.8
+print("Categorized Data:")
+print(data)
