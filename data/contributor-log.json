@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-11-29T21:40:50.092022+00:00",
+  "last_updated": "2026-11-30T06:43:09.402288+00:00",
   "pull_requests": [
     {
       "number": 1,
@@ -37,6 +37,15 @@
       "tasks": "Feature/visualization — `interactive_movie_review_dashboard.html`, `q11_confusion_matrix.png`, `q11_morphological_feature_distribution.png`, `src/visualizer.py`, `top12_negative_opinion_words.png`, `top12_positive_opinion_words.png`",
       "commits": "[`43c0734`](https://github.com/sankalpcs26-byte/Malayalam_Movie_Reviews_Detailed_Specification/commit/43c0734acd534250af9e5d2001a9dc7587da68b4)...[`5e7db53`](https://github.com/sankalpcs26-byte/Malayalam_Movie_Reviews_Detailed_Specification/commit/5e7db53cbcbc69ed6e0110aec71b41acc2282d9a)",
       "url": "https://github.com/sankalpcs26-byte/Malayalam_Movie_Reviews_Detailed_Specification/pull/3"
+    },
+    {
+      "number": 5,
+      "merged_at": "2026-11-30T06:42:57Z",
+      "name": "aloksajithcs26",
+      "login": "aloksajithcs26",
+      "tasks": "cleanup — `__pycache__/run_pipeline.cpython-314.pyc`, `scripts/__pycache__/update_contributors.cpython-314.pyc`, `src/__pycache__/__init__.cpython-314.pyc`, `src/__pycache__/ingestion.cpython-314.pyc`, `src/__pycache__/visualizer.cpython-314.pyc`",
+      "commits": "[`7053c3e`](https://github.com/sankalpcs26-byte/Malayalam_Movie_Reviews_Detailed_Specification/commit/7053c3ed2137ef4f904cdbec4a1c4ce802b755ec)",
+      "url": "https://github.com/sankalpcs26-byte/Malayalam_Movie_Reviews_Detailed_Specification/pull/5"
     }
   ]
 }
