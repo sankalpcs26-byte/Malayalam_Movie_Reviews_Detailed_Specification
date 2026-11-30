@@ -57,3 +57,45 @@ percentage=(count / len(data)) * 100
 
 print("Number of Anomalies:",count)
 print("Percentage of Anomalies:",percentage)
+
+
+# Q6 (First-Principles Ordinary Least Squares Regression):
+# 4.8 Formulate your design matrix X (including an intercept column of ones) and target vector y.
+# 4.9 Estimate parameters beta using first-principles matrix equations (X^T X)^(-1) X^T y or np.linalg.lstsq.
+# 4.10 Compute predicted values y_pred using matrix multiplication (@).
+# 4.11 Calculate Residual Sum of Squares (RSS), Total Sum of Squares (TSS), and the R^2 coefficient of determination.
+# 4.12 Print the parameter estimates (intercept, slopes) and document the statistical interpretation.
+# 4.13 Git Milestone 4 Action: Extract mathematical methods to the appropriate .py file, commit, and merge PR.
+
+#4.8
+X=np.array([[1, 1],
+             [1, 2],
+             [1, 3],
+             [1, 4],
+             [1, 5]])
+
+y=np.array([3, 5, 7, 9, 11])
+
+
+#4.9
+beta=np.linalg.lstsq(X,y,rcond=None)[0]
+print("beta values:",beta)
+
+#4.10
+
+y_pred=X@beta
+print("Predicted values:",y_pred)
+
+#4.11
+
+RSS=np.sum((y-y_pred)**2)
+TSS=np.sum((y-np.mean(y))**2)
+R2=1-(RSS/TSS)
+print("RSS:",RSS)
+print("TSS:",TSS)
+print("R2:",R2)
+
+#4.12
+
+print("Intercept:",beta[0])
+print("Slope:",beta[1])
