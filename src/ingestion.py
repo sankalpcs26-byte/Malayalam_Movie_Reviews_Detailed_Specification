@@ -11,7 +11,7 @@ VALID_LABELS = {0, 1}
 
 
 def validate_review(text):
-    """Validate Malayalam review text  and return cleaned text"""
+    """Validate and clean a Malayalam review text."""
     cleaned = text.strip().replace("\n", " ")
     cleaned_text_len = len(cleaned)
 
@@ -27,7 +27,7 @@ def validate_review(text):
     fractions = malayalam_count / cleaned_text_len
 
     if fractions < MIN_MALAYALAM_FRACTION:
-        raise ValueError("not enough Malayalam text")
+        raise ValueError("mostly non-Malayalam")
 
     word = cleaned.split()
 
@@ -38,7 +38,7 @@ def validate_review(text):
 
 
 def read_reviews(filename):
-    """Read CSV reviews and separate valide and reject records"""
+    """Read CSV reviews and separate valid and rejected records."""
     cleaned_reviews = []
     rejected_reviews = []
     seen_review = set()
@@ -57,11 +57,10 @@ def read_reviews(filename):
                     review_text = record["Review"]
                     
                     if review_text in seen_review:
+                        seen_review.remove(review_text)
                         raise ValueError("duplicate review")
                     
                     seen_review.add(review_text)
-                    cleaned_reviews.append(record)
-                    
                     cleaned_reviews.append(record)
                 except (ValueError, IndexError) as e:
                     review_id = row[0] if row else "Unknown"
@@ -79,33 +78,32 @@ def read_reviews(filename):
     except OSError as e:
         print(f"Error reading input file '{filename}': {e}")
         return [], [], 0
-    return {
-        "cleaned_reviews": cleaned_reviews,
-        "rejected_reviews": rejected_reviews,
-        "total_records": total,
-    }
+    return cleaned_reviews, rejected_reviews, total
 
 
 def parse_row(row):
+    if len(row) < 3:
+        raise IndexError("malformed record")
+
     review_id = row[0]
     review = row[1]
     try:
         sentiment = int(row[2])
-    except ValueError:
-        raise ValueError(f"invalid sentiment value: {row[2]}")
+    except (TypeError, ValueError):
+        raise ValueError(f"invalid sentiment label: {row[2]}")
 
     if sentiment not in VALID_LABELS:
         raise ValueError(f"invalid sentiment label: {sentiment}")
 
     cleaned_review = validate_review(review)
 
-    return {"id": review_id, "review": cleaned_review, "sentiment": sentiment}
+    return {"Id": review_id, "Review": cleaned_review, "Sentiment": sentiment}
 
 
 def export_cleaned_csv(cleaned_reviews, filename):
     """export validated reviews into a clean CSV file"""
 
-    fieldnames = ["ID", "Review", "Sentiment"]
+    fieldnames = ["Id", "Review", "Sentiment"]
     try:
         with open(filename, "w", encoding="utf-8-sig", newline="") as file:
             writer = csv.DictWriter(
@@ -154,7 +152,7 @@ def write_audit_log(cleaned, rejected, total, filename):
                     f"Line: {items['line_number']} | "
                     f"ID: {items['id']} | "
                     f"Reason: {items['error']} | "
-                    f"Snippet: {items["snippet"]}\n"
+                    f"Snippet: {items['snippet']}\n"
                 )
             print(f"Audit log created: {filename}")
     except OSError as e:
@@ -167,13 +165,13 @@ def run_ingestion(input_path, output_dir):
         print(f"Error creating output directory: {e}")
         return [], [], 0
         
-    clean_reviews, rejected_reviews, total = read_reviews("malayalam_movie_reviews_raw.csv")
+    clean_reviews, rejected_reviews, total = read_reviews(input_path)
 
     assert len(clean_reviews)+len(rejected_reviews) == total
     
     clean_path = os.path.join(
         output_dir,
-        "clean_malayalam_movie_reviews.csv"
+        "clean_malayalam_movies.csv"
     )
     
     audit_path = os.path.join(
