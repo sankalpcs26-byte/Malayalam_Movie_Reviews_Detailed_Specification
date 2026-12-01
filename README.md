@@ -8,19 +8,28 @@
 
 - **Institution:** Digital University Kerala (MTech AI / MSc AI)
 - **Course:** M4010104 / M4020104 — Programming in Python | **Instructor:** Dr. Sunil TT
-- **Dataset:** Malayalam Movie Review Sentiment Dataset on Kaggle (https://www.kaggle.com/datasets/abhij
+- **Dataset:** Malayalam Movie Review Sentiment Dataset on Kaggle (https://www.kaggle.com/datasets/abhijith7711/malayalam-movie-review-dataset)
 
 ## 2. System Architecture & Pipeline Design
 
-[Provide an ASCII or Mermaid architecture flow diagram showing raw ingestion -> validation -> analyzer -
+```mermaid
+flowchart LR
+    A["Raw CSV<br/>(1,800 Malayalam Reviews)"] --> B["src/ingestion.py<br/>(Q1–Q2 Bounds & Unicode Audit)"]
+    B --> C["data/processed/clean_malayalam_movies.csv<br/>(1,732 Validated Reviews)"]
+    B --> D["data/processed/movie_reviews_audit.log<br/>(68 Rejected + Reasons)"]
+    C --> E["src/analyzer.py<br/>MovieReviewSentimentClassifier (Q3–Q9)"]
+    E --> F["src/visualizer.py<br/>(Q10–Q12 Figures & HTML)"]
+    E --> G["src/rag.py + src/web_app.py<br/>(Hybrid BM25/Trigram RAG Studio UI)"]
+    F --> H["reports/figures/*.png<br/>reports/interactive_dashboard.html"]
+```
 
 ## 3. Installation & Environment Setup
 
 ```bash
-git clone https://github.com/<your-team>/malayalam-movie-review-analyzer.git
-cd malayalam-movie-review-analyzer
-python -m venv venv
-source venv/bin/activate # On Windows: venv\Scripts\activate
+git clone https://github.com/sankalpcs26-byte/Malayalam_Movie_Reviews_Detailed_Specification.git
+cd Malayalam_Movie_Reviews_Detailed_Specification
+python -m venv .venv
+source .venv/bin/activate # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -29,7 +38,13 @@ pip install -r requirements.txt
 ### A. Running the Standalone Application
 
 ```bash
-python run_pipeline.py --input data/raw/malayalam_movie_reviews_raw.csv --output-dir data/processed --re
+python run_pipeline.py --input data/raw/malayalam_movie_reviews_raw.csv --output-dir data/processed --report-dir reports
+```
+
+To also launch the interactive **Malayalam Review Studio & RAG Web UI** (`http://127.0.0.1:8765`):
+
+```bash
+python run_pipeline.py --input data/raw/malayalam_movie_reviews_raw.csv --output-dir data/processed --report-dir reports --serve
 ```
 
 ### B. Running the Development Notebook
@@ -40,13 +55,25 @@ jupyter notebook notebooks/development_cycle.ipynb
 
 ## 5. Key Analytical & Statistical Findings (Q1–Q12 Summary)
 
-[Provide a concise markdown summary table detailing raw vs. clean counts, regression coefficients, anoma
+| Investigation | Metric / Method | Key Verified Finding |
+| :--- | :--- | :--- |
+| **Q1–Q2: Ingestion & Audit** | Line-by-line Unicode & length (`>= 15`) filter | **1,800** raw → **1,732** clean (**96.2%**), **68** rejected (duplicates & short reviews) logged to `movie_reviews_audit.log` |
+| **Q3: OOP Naive Bayes** | Pure-NumPy Multinomial NB (`smoothing=1.0`) | **81.21%** hold-out accuracy (**F1 = 0.813**, vocab = **11,803** tokens); `smoothing <= 0` raises `ValueError` |
+| **Q4: Morphological Arrays** | Vectorized Unicode regex + `np.allclose()` | Matrix `(1732, 6)` (`83,136` bytes), `np.allclose()` verified; mean **5.35** chillaksharams & **0.237** vowel-sign ratio |
+| **Q5: High-Confidence Masking** | NumPy boolean masks (`> 0.90` prob, `|Z| > 3.0`) | **1,587 (91.6%)** high-confidence reviews; **0** class overlap; Pos conjunct mean **28.15** vs. Neg **22.98** |
+| **Q6: OLS Intensity Fit** | `np.linalg.lstsq` on `|log_odds|` | `R² = 0.6877`, `RMSE = 6.536`, slope `word_count = 0.4948`, slope `chillu_freq = 3.6537` |
+| **Q7: Balance, OOV & Rolling** | `.value_counts()`, OOV audit, `rolling(50)` | **50.87%** Pos / **49.13%** Neg, **0** nulls; OOV rate **19.59%** (Pos) / **16.88%** (Neg); **89** intensity spikes |
+| **Q8: Length Discretization** | `pd.cut()` + `3×2` `pivot_table(margins=True)` | Short (`<10w`): **47.3%** Pos (`226`); Medium (`10-30w`): **46.8%** Pos (`1,035`); Long (`>30w`): **61.6%** Pos (`471`) |
+| **Q9: Tidy Reshaping** | `pd.melt()` + `.groupby().nlargest(5)` | Peak morphological complexity review `#975` (**1,220** total chars: `42` vowels, `680` consonants, `34` chillaksharams) |
+| **Q10–Q12: Visuals & Studio** | Matplotlib, Seaborn, Plotly HTML + RAG Studio | 7 publication PNGs (`300 DPI`), offline `interactive_dashboard.html`, and live BM25+trigram RAG Web Studio |
 
-## 6. Standalone Interactive Visualizations
+## 6. Standalone Interactive Visualizations & RAG Studio
 
-The standalone interactive Plotly dashboard is generated locally as an offline HTML artifact:
+The standalone interactive Plotly dashboard is generated locally as an offline HTML artifact (with embedded client-side Naive Bayes profiler & review search):
 
-- File Location: `reports/interactive_dashboard.html` (viewable directly in any standard web browser wit
+- File Location: `reports/interactive_dashboard.html` (viewable directly in any standard web browser without a server)
+- Static Figures: `reports/figures/` (`primary_envelope.png`, `correlation_heatmap.png`, `distribution_regimes.png`, `top12_positive_opinion_words.png`, `top12_negative_opinion_words.png`, `q11_morphological_feature_distribution.png`, `q11_confusion_matrix.png`)
+- Live Web Studio + Hybrid RAG Explorer: run `python run_pipeline.py --serve` and open `http://127.0.0.1:8765`
 
 ## 7. Contributor Git Commit & Pull Request Log Table
 
